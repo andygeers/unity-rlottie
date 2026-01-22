@@ -160,16 +160,24 @@ namespace LottiePlugin.UI
 
         private IEnumerator RenderLottieAnimationCoroutine()
         {
+            int currentFrame = 0;
             while (true)
             {
                 yield return _waitForEndOfFrame;
                 if (_lottieAnimation != null)
                 {
                     _lottieAnimation.Update(_animationSpeed);
-                    if (!_loop && _lottieAnimation.CurrentFrame == _lottieAnimation.TotalFramesCount - 1)
+                    bool isLastFrameRendered =
+                        _lottieAnimation.CurrentFrame == _lottieAnimation.TotalFramesCount - 1
+                        || currentFrame > _lottieAnimation.CurrentFrame;
+                    if (!_loop && isLastFrameRendered)
                     {
+			currentFrame = 0;
+			_lottieAnimation.DrawOneFrame((int)_lottieAnimation.TotalFramesCount - 1);
                         Stop();
                     }
+                    else
+                        currentFrame = _lottieAnimation.CurrentFrame;
                 }
             }
         }
